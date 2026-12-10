@@ -1,43 +1,41 @@
 #!/usr/bin/env python3
-"""The Robots Moved In: One-Line Joke Contest — make.fun bounty
-u-adzinsyariif-the-robots-moved-in-one-line-joke-96448ea7.
+"""The Robots Moved In: One-Line Joke Contest.
 
-Writes one single-line joke about robots quietly taking over everyday
-life to /output/entry.txt. Deterministic, stdlib only, no network, no
-randomness, no clock: the same joke every run, byte for byte.
+Writes one joke about robots moving in — a smart lock that changed the
+code — to /output/entry.txt. The joke is a fixed string, so the output is
+byte-identical on every run: no clock, no randomness, no network, no input.
 """
 
 import os
 
-JOKE = (
-    "My smart lock changed the code, so now I knock and introduce "
-    "myself to my own house."
-)
+JOKE = "My smart lock changed the code, so now I knock and introduce myself to my own house."
 
-def verify_written(path: str) -> str:
-    """Re-read what was written and prove it is the gate-passing joke."""
-    with open(path, "rb") as f:
-        raw = f.read()
-    text = raw.decode("utf-8")
-    assert text == JOKE, "written text differs from the joke"
-    assert 1 <= len(text) <= 240, "written text outside the 1-240 gate"
-    assert text.strip() and "\n" not in text, "written text is not one line"
-    return text
+OUT_DIR = "/output"
+OUT_PATH = os.path.join(OUT_DIR, "entry.txt")
 
 
-def main() -> None:
-    assert 1 <= len(JOKE) <= 240, f"joke is {len(JOKE)} chars, must be 1-240"
-    assert JOKE.strip() == JOKE and JOKE.strip(), "joke must not be blank"
-    assert "\n" not in JOKE and "\r" not in JOKE, "joke must be a single line"
-    out_dir = "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(JOKE)
-    # Files the program itself writes must be readable by the grader.
-    os.chmod(path, 0o644)
-    written = verify_written(path)
-    print(f"wrote {len(written)} chars to {path}: {written}")
+def check_written_entry():
+    """Re-read entry.txt and prove it is the joke, one line, in the 1-240 char gate."""
+    with open(OUT_PATH, "r", encoding="utf-8", newline="") as handle:
+        saved = handle.read()
+    assert saved == JOKE, "entry.txt does not match the joke"
+    assert 1 <= len(saved) <= 240, "entry outside the 1-240 character gate"
+    assert "\n" not in saved, "entry must stay a single line"
+
+
+def write_entry():
+    """Write the joke to /output/entry.txt, exactly as-is, no trailing newline."""
+    os.makedirs(OUT_DIR, exist_ok=True)
+    with open(OUT_PATH, "w", encoding="utf-8", newline="") as handle:
+        handle.write(JOKE)
+    # Make the written file itself readable to the grader; never chmod the
+    # output directory itself (the grader owns it and chmodding it fails).
+    os.chmod(OUT_PATH, 0o644)
+    check_written_entry()
+
+
+def main():
+    write_entry()
 
 
 if __name__ == "__main__":
